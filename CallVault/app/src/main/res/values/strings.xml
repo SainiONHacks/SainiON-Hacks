@@ -7,7 +7,7 @@
     <string name="notif_recording">Recording call…</string>
     <string name="notif_speaker_both">Recording (speaker on) — capturing both sides</string>
     <string name="notif_local_only">Recording — this device only captures your side of the call</string>
-    <string name="notif_companion">Companion recording — capturing room audio</string>
+    <string name="notif_companion">Dual recording (speaker on) — capturing both sides</string>
     <string name="notif_idle">Ready</string>
 
     <string name="setting_auto_speaker">Auto-speakerphone</string>

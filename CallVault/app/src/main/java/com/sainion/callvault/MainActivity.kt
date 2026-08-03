@@ -104,9 +104,10 @@ private fun ConsentNotice(onAccept: () -> Unit) {
             style = MaterialTheme.typography.bodyMedium
         )
         Text(
-            "• Dual recording (second phone): Open the “Dual Rec” tab to use THIS phone as a " +
-                "recorder while another phone takes the call on speaker nearby. It captures both " +
-                "sides from the air and works for any call type, including WhatsApp.",
+            "• Dual recording: Open the “Dual Rec” tab and tap record — the app turns the " +
+                "loudspeaker on so this phone captures BOTH sides of the call in one recording. " +
+                "This is how you record a WhatsApp or other app call on this phone: tap record, " +
+                "then place/answer the call.",
             style = MaterialTheme.typography.bodyMedium
         )
         Text(

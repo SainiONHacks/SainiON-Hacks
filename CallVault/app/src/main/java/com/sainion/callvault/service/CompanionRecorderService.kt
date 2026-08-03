@@ -17,6 +17,7 @@ import com.sainion.callvault.data.CallDirection
 import com.sainion.callvault.data.Recording
 import com.sainion.callvault.data.RecordingRepository
 import com.sainion.callvault.recorder.AudioRecorder
+import com.sainion.callvault.util.SpeakerController
 import com.sainion.callvault.util.Storage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -26,18 +27,23 @@ import kotlinx.coroutines.launch
 import java.io.File
 
 /**
- * Foreground service for the Companion Recorder ("dual recording") mode.
+ * Foreground service for single-phone **Dual Recording**.
  *
- * This is the SECOND phone in the two-phone setup: it simply records the room with its
- * microphone while the FIRST phone runs the call on speaker. Because it only listens to the
- * air, it captures both sides of ANY call — cellular or WhatsApp/VoIP — with zero OS
- * restrictions. Recording is user-driven (tap to start/stop), not tied to call state.
+ * "Dual" = both sides of the conversation on ONE phone. The service forces the loudspeaker on
+ * and records the microphone, so the mic picks up both your voice AND the other party's voice
+ * coming out of the speaker — merged into one recording. This is the only software way on a
+ * single device to capture the remote party of a VoIP/WhatsApp call (whose audio stream the OS
+ * never exposes to any app).
+ *
+ * Recording is user-driven (tap to start/stop) because the app cannot auto-detect VoIP calls:
+ * open this, tap record, then make/answer your WhatsApp (or any) call on speaker.
  */
 class CompanionRecorderService : Service() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private lateinit var recorder: AudioRecorder
     private lateinit var repo: RecordingRepository
+    private lateinit var speaker: SpeakerController
 
     private var startedAt: Long = 0
     private var label: String? = null
@@ -46,6 +52,7 @@ class CompanionRecorderService : Service() {
         super.onCreate()
         recorder = AudioRecorder(this)
         repo = RecordingRepository.get(this)
+        speaker = SpeakerController(this)
         createChannel()
     }
 
@@ -64,10 +71,14 @@ class CompanionRecorderService : Service() {
 
         startForeground(NOTIF_ID, buildNotification())
 
-        val target = Storage.newRecordingFile(this, label ?: "companion")
+        // Force speaker on so the single mic captures BOTH sides of the call.
+        speaker.enable()
+
+        val target = Storage.newRecordingFile(this, label ?: "dual")
         val ok = recorder.start(target, micOnly = true)
         if (!ok) {
-            Log.e(TAG, "Companion recording failed to start")
+            Log.e(TAG, "Dual recording failed to start")
+            speaker.restore()
             stopSelfSafely()
             return
         }
@@ -81,6 +92,7 @@ class CompanionRecorderService : Service() {
             return
         }
         recorder.stop()
+        speaker.restore()
         val file = recorder.outputFile
         val duration = System.currentTimeMillis() - startedAt
         persist(file, duration)
@@ -90,7 +102,7 @@ class CompanionRecorderService : Service() {
 
     private fun persist(file: File?, durationMs: Long) {
         if (file == null || !file.exists() || file.length() == 0L) {
-            Log.w(TAG, "No usable companion audio to persist")
+            Log.w(TAG, "No usable dual-recording audio to persist")
             return
         }
         val rec = Recording(
@@ -100,7 +112,7 @@ class CompanionRecorderService : Service() {
             startedAt = startedAt,
             durationMs = durationMs,
             sizeBytes = file.length(),
-            tags = "companion"
+            tags = "dual"
         )
         scope.launch { repo.add(rec) }
     }
@@ -153,6 +165,7 @@ class CompanionRecorderService : Service() {
     override fun onDestroy() {
         if (recorder.isRecording) {
             recorder.stop()
+            speaker.restore()
             CompanionState.onStopped()
         }
         scope.cancel()

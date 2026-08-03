@@ -39,8 +39,8 @@ class AudioRecorder(private val context: Context) {
      * Starts recording into [target]. Returns true if any source started successfully.
      *
      * @param micOnly when true, skips the call-audio sources and captures the microphone
-     *   directly. Used by the Companion Recorder (second-phone / "dual recording") mode, where
-     *   there is no call on this device — the phone is just listening to the room.
+     *   directly. Used by the single-phone Dual Recording mode, where the loudspeaker is forced
+     *   on so the mic picks up both sides of the call at once.
      */
     fun start(target: File, micOnly: Boolean = false): Boolean {
         stop() // ensure clean state

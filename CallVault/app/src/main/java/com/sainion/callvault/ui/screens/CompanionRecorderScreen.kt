@@ -38,8 +38,9 @@ import kotlinx.coroutines.delay
 import java.util.concurrent.TimeUnit
 
 /**
- * "Dual recording" / second-phone mode. Run this on Phone B while Phone A takes the call on
- * speaker: Phone B's mic captures both sides from the air, working for any app incl. WhatsApp.
+ * Single-phone **Dual Recording**. Tap record and the app turns the loudspeaker on so the mic
+ * captures both your voice and the other party's — one recording, both sides. Use it for
+ * WhatsApp/VoIP calls (which the app can't auto-detect): tap record, then place/answer the call.
  */
 @Composable
 fun CompanionRecorderScreen() {
@@ -65,11 +66,11 @@ fun CompanionRecorderScreen() {
     ) {
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("Dual recording (second phone)", style = MaterialTheme.typography.titleMedium)
+                Text("Dual recording (both sides)", style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "Put the OTHER phone's call on speaker, keep both phones close, then start " +
-                        "recording here. This phone captures both sides from the air — works for " +
-                        "cellular and WhatsApp/VoIP calls alike.",
+                    "Tap record — the app turns on the loudspeaker so this phone's mic captures " +
+                        "BOTH your voice and the other person's, in one recording. Use it for a " +
+                        "WhatsApp or other app call: tap record, then place/answer the call.",
                     style = MaterialTheme.typography.bodySmall
                 )
             }
