@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Core recording + call awareness -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+
+    <!-- Toggle speakerphone so the mic can capture both sides of any call (incl. VoIP) -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+
+    <!-- Read the number for the current call so recordings can be labelled -->
+    <uses-permission android:name="android.permission.READ_CALL_LOG" />
+
+    <!-- Foreground service required to keep recording alive during a call (Android 9+) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- Android 14 (API 34) requires the typed foreground-service permission -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+
+    <!-- Post the "recording in progress" notification (Android 13+) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!--
+      NOTE ON REALITY:
+      RECORD_AUDIO with MediaRecorder.AudioSource.VOICE_CALL captures both sides of a
+      *cellular* call ONLY on devices/ROMs that still expose that source (many OEM ROMs
+      restrict it on Android 10+). VoIP calls (WhatsApp/Signal/etc.) are end-to-end
+      encrypted and route audio inside their own sandbox — no permission here can tap them.
+      See RECORDING_LIMITATIONS in the README.
+    -->
+
+    <application
+        android:name=".CallVaultApp"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.CallVault"
+        tools:targetApi="34">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:theme="@style/Theme.CallVault">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Foreground service that owns the MediaRecorder during a call -->
+        <service
+            android:name=".service.CallRecordingService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
+
+        <!-- Companion Recorder (second-phone "dual recording" mode) -->
+        <service
+            android:name=".service.CompanionRecorderService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
+
+        <!-- Fires on phone state changes (ringing / off-hook / idle) -->
+        <receiver
+            android:name=".receiver.PhoneStateReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.PHONE_STATE" />
+            </intent-filter>
+        </receiver>
+
+    </application>
+</manifest>

@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">CallVault</string>
+
+    <string name="channel_name">Call recording</string>
+    <string name="channel_desc">Shows when a call is being recorded</string>
+
+    <string name="notif_recording">Recording call…</string>
+    <string name="notif_speaker_both">Recording (speaker on) — capturing both sides</string>
+    <string name="notif_local_only">Recording — this device only captures your side of the call</string>
+    <string name="notif_companion">Dual recording (speaker on) — capturing both sides</string>
+    <string name="notif_idle">Ready</string>
+
+    <string name="setting_auto_speaker">Auto-speakerphone</string>
+    <string name="setting_auto_speaker_desc">Turn on speaker while recording so both sides are captured — works for WhatsApp and other app calls too. The call will be audible on the loudspeaker.</string>
+</resources>
