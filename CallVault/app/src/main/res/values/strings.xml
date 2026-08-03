@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">CallVault</string>
+
+    <string name="channel_name">Call recording</string>
+    <string name="channel_desc">Shows when a call is being recorded</string>
+
+    <string name="notif_recording">Recording call…</string>
+    <string name="notif_local_only">Recording — this device only captures your side of the call</string>
+    <string name="notif_idle">Ready</string>
+</resources>

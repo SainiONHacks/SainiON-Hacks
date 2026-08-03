@@ -1,0 +1,4 @@
+<resources>
+    <!-- Base theme used before Compose takes over; Compose supplies the real Material 3 colors. -->
+    <style name="Theme.CallVault" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>
