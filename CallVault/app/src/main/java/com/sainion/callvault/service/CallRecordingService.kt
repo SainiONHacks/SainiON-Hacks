@@ -17,6 +17,8 @@ import com.sainion.callvault.data.CallDirection
 import com.sainion.callvault.data.Recording
 import com.sainion.callvault.data.RecordingRepository
 import com.sainion.callvault.recorder.AudioRecorder
+import com.sainion.callvault.util.Prefs
+import com.sainion.callvault.util.SpeakerController
 import com.sainion.callvault.util.Storage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -37,6 +39,9 @@ class CallRecordingService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private lateinit var recorder: AudioRecorder
     private lateinit var repo: RecordingRepository
+    private lateinit var speaker: SpeakerController
+    private lateinit var prefs: Prefs
+    private var speakerEngaged = false
 
     private var startedAt: Long = 0
     private var contact: String? = null
@@ -46,6 +51,8 @@ class CallRecordingService : Service() {
         super.onCreate()
         recorder = AudioRecorder(this)
         repo = RecordingRepository.get(this)
+        speaker = SpeakerController(this)
+        prefs = Prefs(this)
         createChannel()
     }
 
@@ -66,19 +73,28 @@ class CallRecordingService : Service() {
             CallDirection.valueOf(intent.getStringExtra(EXTRA_DIRECTION) ?: "UNKNOWN")
         }.getOrDefault(CallDirection.UNKNOWN)
 
-        startForeground(NOTIF_ID, buildNotification(recording = true))
+        startForeground(NOTIF_ID, buildNotification())
+
+        // Force speaker on first so the mic captures both sides — the only software way to get
+        // the remote party of a VoIP/WhatsApp call or a locked-down cellular ROM.
+        speakerEngaged = if (prefs.autoSpeaker) speaker.enable() else false
 
         val target = Storage.newRecordingFile(this, contact)
         val ok = recorder.start(target)
         if (!ok) {
             Log.e(TAG, "Failed to start recording — stopping service")
+            speaker.restore()
+            speakerEngaged = false
             stopSelfSafely()
             return
         }
         startedAt = System.currentTimeMillis()
-        if (recorder.isLocalOnly) {
-            // Surface the honest warning: on this device only the user's side is captured.
-            updateNotification(localOnly = true)
+        // Reflect what we actually captured:
+        //  - speaker forced on  -> both sides via the mic (works even for WhatsApp/VoIP)
+        //  - mic-only, no speaker -> honest "your side only" warning
+        when {
+            speakerEngaged -> updateNotification(R.string.notif_speaker_both)
+            recorder.isLocalOnly -> updateNotification(R.string.notif_local_only)
         }
     }
 
@@ -88,6 +104,8 @@ class CallRecordingService : Service() {
             return
         }
         recorder.stop()
+        speaker.restore()
+        speakerEngaged = false
         val file = recorder.outputFile
         val duration = System.currentTimeMillis() - startedAt
         persist(file, duration)
@@ -121,20 +139,15 @@ class CallRecordingService : Service() {
 
     // --- Notification ---------------------------------------------------------
 
-    private fun buildNotification(recording: Boolean, localOnly: Boolean = false): Notification {
+    private fun buildNotification(textRes: Int = R.string.notif_recording): Notification {
         val pi = android.app.PendingIntent.getActivity(
             this, 0,
             Intent(this, MainActivity::class.java),
             android.app.PendingIntent.FLAG_IMMUTABLE
         )
-        val text = when {
-            localOnly -> getString(R.string.notif_local_only)
-            recording -> getString(R.string.notif_recording)
-            else -> getString(R.string.notif_idle)
-        }
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle(getString(R.string.app_name))
-            .setContentText(text)
+            .setContentText(getString(textRes))
             .setSmallIcon(R.drawable.ic_record)
             .setOngoing(true)
             .setContentIntent(pi)
@@ -142,9 +155,9 @@ class CallRecordingService : Service() {
             .build()
     }
 
-    private fun updateNotification(localOnly: Boolean) {
+    private fun updateNotification(textRes: Int) {
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        nm.notify(NOTIF_ID, buildNotification(recording = true, localOnly = localOnly))
+        nm.notify(NOTIF_ID, buildNotification(textRes))
     }
 
     private fun startForeground(id: Int, notification: Notification) {
@@ -169,6 +182,7 @@ class CallRecordingService : Service() {
 
     override fun onDestroy() {
         recorder.stop()
+        speaker.restore()
         scope.cancel()
         super.onDestroy()
     }

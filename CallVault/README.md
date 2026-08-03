@@ -8,11 +8,13 @@ An Android call-recording and recording-management app, built **honestly around 
 
 ## ✨ What this app *can* and *cannot* do
 
-| Call type | Can it be recorded? | Why |
+| Call type | Can it be recorded? | How |
 |---|---|---|
-| **Cellular (phone network) call** | ✅ On many devices — often both sides; on some, only your side | Uses `MediaRecorder` with `VOICE_CALL` → `VOICE_COMMUNICATION` → `MIC` fallback |
-| **WhatsApp / Signal / Telegram / FB Messenger call** | ❌ Never (without root) | VoIP audio is **end-to-end encrypted** and stays inside that app's sandbox. No Android API exposes it to other apps |
-| **Google Meet / Zoom / other VoIP** | ❌ Not as a background tap | Same sandbox restriction. Use each app's own in-call recording feature |
+| **Cellular (phone network) call** | ✅ Both sides | `VOICE_CALL` source where the ROM allows it; otherwise **auto-speakerphone** so the mic hears both sides |
+| **WhatsApp / Signal / Telegram / FB Messenger call** | ✅ Both sides **via auto-speakerphone**; ❌ not by tapping the stream | The audio stream is end-to-end encrypted and no API exposes it — but with **speaker on**, the mic captures both sides *acoustically*. The call is audible on the loudspeaker |
+| **Google Meet / Zoom / other VoIP** | ✅ via auto-speakerphone | Same acoustic approach |
+
+> The **auto-speakerphone** toggle (on by default) is the key to recording app/VoIP calls. It forces the loudspeaker on the moment recording starts and restores your audio routing when the call ends. Trade-off: the call plays out loud, and quality is lower than a direct tap. There is **no** software way to record the remote party of a VoIP call *without* speaker — the encrypted stream is off-limits to every app.
 
 ### The Android reality (why "record everything" apps don't work anymore)
 
@@ -93,9 +95,10 @@ After install, grant **Microphone**, **Phone**, **Call log** and **Notifications
 
 ## 🗺️ Roadmap (phased)
 
-**Phase 1 — Cellular recorder core** ✅ *(this scaffold)*
+**Phase 1 — Recorder core** ✅ *(this scaffold)*
 - [x] Auto start/stop on call state via broadcast receiver + foreground service
 - [x] Audio-source fallback with honest "local-only" warning
+- [x] **Auto-speakerphone** to capture both sides of any call (incl. WhatsApp/VoIP), with user toggle
 - [x] Room-backed vault: list, search, play, star, delete, tag
 - [x] First-run consent notice + persistent recording notification
 

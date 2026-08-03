@@ -89,15 +89,18 @@ private fun ConsentNotice(onAccept: () -> Unit) {
             style = MaterialTheme.typography.bodyMedium
         )
         Text(
-            "• What this app CAN do: Record standard cellular (phone network) calls, where your " +
-                "device permits it.",
+            "• What this app CAN do: Record standard cellular calls (both sides where your device " +
+                "permits). With Auto-speakerphone ON, it can also capture BOTH sides of WhatsApp, " +
+                "Signal and other app calls — by turning on the loudspeaker so the microphone hears " +
+                "the other person. The call will play out loud while recording.",
             style = MaterialTheme.typography.bodyMedium
         )
         Text(
-            "• What it CANNOT do: Record WhatsApp, Signal, Telegram or other internet-call apps. " +
-                "Those calls are end-to-end encrypted and no app on the phone can access their audio. " +
-                "On some devices only YOUR side of a cellular call can be captured — you'll see a " +
-                "warning in the recording notification when that happens.",
+            "• What it CANNOT do: Silently tap the encrypted audio stream of an app call. There is " +
+                "no way for any app to read WhatsApp/Signal call audio directly — the speaker method " +
+                "above is the only software approach, and it needs the loudspeaker on. If speaker " +
+                "can't be enabled and your device blocks direct call capture, only YOUR side is " +
+                "recorded — you'll see a warning in the notification when that happens.",
             style = MaterialTheme.typography.bodyMedium
         )
         Text(

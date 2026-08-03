@@ -6,6 +6,9 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
 
+    <!-- Toggle speakerphone so the mic can capture both sides of any call (incl. VoIP) -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+
     <!-- Read the number for the current call so recordings can be labelled -->
     <uses-permission android:name="android.permission.READ_CALL_LOG" />
 

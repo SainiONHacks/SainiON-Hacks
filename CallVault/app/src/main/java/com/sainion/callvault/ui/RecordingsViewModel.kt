@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.sainion.callvault.data.Recording
 import com.sainion.callvault.data.RecordingRepository
+import com.sainion.callvault.util.Prefs
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -17,9 +18,18 @@ import kotlinx.coroutines.launch
 class RecordingsViewModel(app: Application) : AndroidViewModel(app) {
 
     private val repo = RecordingRepository.get(app)
+    private val prefs = Prefs(app)
 
     private val _query = MutableStateFlow("")
     val query: StateFlow<String> = _query
+
+    private val _autoSpeaker = MutableStateFlow(prefs.autoSpeaker)
+    val autoSpeaker: StateFlow<Boolean> = _autoSpeaker
+
+    fun setAutoSpeaker(enabled: Boolean) {
+        prefs.autoSpeaker = enabled
+        _autoSpeaker.value = enabled
+    }
 
     val recordings: StateFlow<List<Recording>> =
         _query

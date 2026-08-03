@@ -23,7 +23,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -47,6 +49,7 @@ import java.util.concurrent.TimeUnit
 fun RecordingsScreen(vm: RecordingsViewModel) {
     val recordings by vm.recordings.collectAsState()
     val query by vm.query.collectAsState()
+    val autoSpeaker by vm.autoSpeaker.collectAsState()
     val player = rememberPlayerController()
     // Simple recomposition trigger for the player state.
     var playbackTick by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(0) }
@@ -55,6 +58,11 @@ fun RecordingsScreen(vm: RecordingsViewModel) {
         topBar = { TopAppBar(title = { Text("CallVault") }) }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
+            AutoSpeakerRow(
+                enabled = autoSpeaker,
+                onToggle = vm::setAutoSpeaker
+            )
+
             OutlinedTextField(
                 value = query,
                 onValueChange = vm::onQueryChange,
@@ -84,6 +92,27 @@ fun RecordingsScreen(vm: RecordingsViewModel) {
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun AutoSpeakerRow(enabled: Boolean, onToggle: (Boolean) -> Unit) {
+    Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
+        Row(
+            Modifier.fillMaxWidth().padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(Icons.Default.VolumeUp, contentDescription = null, modifier = Modifier.padding(end = 12.dp))
+            Column(Modifier.weight(1f)) {
+                Text("Auto-speakerphone", style = MaterialTheme.typography.titleSmall)
+                Text(
+                    "Turns speaker on while recording so both sides are captured — " +
+                        "works for WhatsApp & other app calls too.",
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+            Switch(checked = enabled, onCheckedChange = onToggle)
         }
     }
 }
