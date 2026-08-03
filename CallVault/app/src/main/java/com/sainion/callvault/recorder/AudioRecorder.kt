@@ -37,10 +37,15 @@ class AudioRecorder(private val context: Context) {
 
     /**
      * Starts recording into [target]. Returns true if any source started successfully.
+     *
+     * @param micOnly when true, skips the call-audio sources and captures the microphone
+     *   directly. Used by the Companion Recorder (second-phone / "dual recording") mode, where
+     *   there is no call on this device — the phone is just listening to the room.
      */
-    fun start(target: File): Boolean {
+    fun start(target: File, micOnly: Boolean = false): Boolean {
         stop() // ensure clean state
-        for (source in sourcePreference) {
+        val sources = if (micOnly) intArrayOf(MediaRecorder.AudioSource.MIC) else sourcePreference
+        for (source in sources) {
             if (tryStart(source, target)) {
                 activeSource = source
                 outputFile = target

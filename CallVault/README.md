@@ -16,6 +16,16 @@ An Android call-recording and recording-management app, built **honestly around 
 
 > The **auto-speakerphone** toggle (on by default) is the key to recording app/VoIP calls. It forces the loudspeaker on the moment recording starts and restores your audio routing when the call ends. Trade-off: the call plays out loud, and quality is lower than a direct tap. There is **no** software way to record the remote party of a VoIP call *without* speaker — the encrypted stream is off-limits to every app.
 
+### 🎙️ Dual recording (two-phone mode)
+
+The most bullet-proof way to record **any** call — cellular or WhatsApp/VoIP — is the "**Dual Rec**" tab:
+
+1. Put the call on **speaker** on **Phone A** (the one making/taking the call).
+2. On **Phone B**, open CallVault → **Dual Rec** → tap record.
+3. Phone B's microphone captures **both sides from the air** and saves straight into the vault.
+
+Because Phone B is just listening to the room, it is immune to every OS restriction — no root, no permission tricks, and it can never be broken by an Android update. Keep the phones close and the room quiet for best quality.
+
 ### The Android reality (why "record everything" apps don't work anymore)
 
 - **Android 10 (API 29)** removed the ability for third-party apps to reliably capture the *remote* party of a call.
@@ -99,6 +109,7 @@ After install, grant **Microphone**, **Phone**, **Call log** and **Notifications
 - [x] Auto start/stop on call state via broadcast receiver + foreground service
 - [x] Audio-source fallback with honest "local-only" warning
 - [x] **Auto-speakerphone** to capture both sides of any call (incl. WhatsApp/VoIP), with user toggle
+- [x] **Dual recording** (two-phone) mode: use a second phone as a companion recorder
 - [x] Room-backed vault: list, search, play, star, delete, tag
 - [x] First-run consent notice + persistent recording notification
 

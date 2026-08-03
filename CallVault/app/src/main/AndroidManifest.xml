@@ -55,6 +55,12 @@
             android:exported="false"
             android:foregroundServiceType="microphone" />
 
+        <!-- Companion Recorder (second-phone "dual recording" mode) -->
+        <service
+            android:name=".service.CompanionRecorderService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
+
         <!-- Fires on phone state changes (ringing / off-hook / idle) -->
         <receiver
             android:name=".receiver.PhoneStateReceiver"

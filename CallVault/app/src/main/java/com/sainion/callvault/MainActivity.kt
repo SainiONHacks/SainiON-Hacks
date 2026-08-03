@@ -25,7 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.sainion.callvault.ui.RecordingsViewModel
-import com.sainion.callvault.ui.screens.RecordingsScreen
+import com.sainion.callvault.ui.screens.HomeScreen
 import com.sainion.callvault.ui.theme.CallVaultTheme
 
 class MainActivity : ComponentActivity() {
@@ -50,7 +50,7 @@ class MainActivity : ComponentActivity() {
                             }
                         )
                     } else {
-                        RecordingsScreen(vm)
+                        HomeScreen(vm)
                     }
                 }
             }
@@ -101,6 +101,12 @@ private fun ConsentNotice(onAccept: () -> Unit) {
                 "above is the only software approach, and it needs the loudspeaker on. If speaker " +
                 "can't be enabled and your device blocks direct call capture, only YOUR side is " +
                 "recorded — you'll see a warning in the notification when that happens.",
+            style = MaterialTheme.typography.bodyMedium
+        )
+        Text(
+            "• Dual recording (second phone): Open the “Dual Rec” tab to use THIS phone as a " +
+                "recorder while another phone takes the call on speaker nearby. It captures both " +
+                "sides from the air and works for any call type, including WhatsApp.",
             style = MaterialTheme.typography.bodyMedium
         )
         Text(

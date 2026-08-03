@@ -46,7 +46,7 @@ import java.util.concurrent.TimeUnit
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RecordingsScreen(vm: RecordingsViewModel) {
+fun RecordingsScreen(vm: RecordingsViewModel, modifier: Modifier = Modifier) {
     val recordings by vm.recordings.collectAsState()
     val query by vm.query.collectAsState()
     val autoSpeaker by vm.autoSpeaker.collectAsState()
@@ -55,6 +55,7 @@ fun RecordingsScreen(vm: RecordingsViewModel) {
     var playbackTick by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(0) }
 
     Scaffold(
+        modifier = modifier,
         topBar = { TopAppBar(title = { Text("CallVault") }) }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
